@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title">Student Information</h2>
+        <a href="{{ url_for('students.index') }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 14px;">
+            <i class="fa-solid fa-arrow-left"></i> Back
+        </a>
+    </div>
+    
+    <form method="POST" action="">
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control", placeholder="Enter full name") }}
+            {% for error in form.name.errors %}
+                <span style="color: var(--danger); font-size: 12px; margin-top: 4px; display: block;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-group">
+            {{ form.register_number.label(class="form-label") }}
+            {{ form.register_number(class="form-control", placeholder="e.g. REG12345") }}
+            {% for error in form.register_number.errors %}
+                <span style="color: var(--danger); font-size: 12px; margin-top: 4px; display: block;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-group">
+            {{ form.department.label(class="form-label") }}
+            {{ form.department(class="form-control", placeholder="e.g. Computer Science") }}
+            {% for error in form.department.errors %}
+                <span style="color: var(--danger); font-size: 12px; margin-top: 4px; display: block;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-group">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control", placeholder="student@example.com") }}
+            {% for error in form.email.errors %}
+                <span style="color: var(--danger); font-size: 12px; margin-top: 4px; display: block;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-group">
+            {{ form.phone.label(class="form-label") }}
+            {{ form.phone(class="form-control", placeholder="+1 234 567 890") }}
+            {% for error in form.phone.errors %}
+                <span style="color: var(--danger); font-size: 12px; margin-top: 4px; display: block;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fa-solid fa-save"></i> {{ form.submit.label.text }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

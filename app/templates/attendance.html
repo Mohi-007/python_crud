@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Daily Attendance Tracking{% endblock %}
+
+{% block content %}
+<div class="glass-card mb-4">
+    <div class="card-header" style="margin-bottom: 0;">
+        <h2 class="card-title">Select Date</h2>
+        
+        <form method="GET" action="{{ url_for('attendance.index') }}" class="d-flex gap-2 align-items-center" id="dateForm">
+            <input type="date" name="date" id="datePicker" class="form-control" value="{{ selected_date.isoformat() }}" style="width: auto;" onchange="document.getElementById('dateForm').submit();">
+        </form>
+    </div>
+</div>
+
+{% if students %}
+<div class="glass-card mb-4">
+    <div class="card-header">
+        <h2 class="card-title">Bulk Actions</h2>
+        
+        <form method="POST" action="{{ url_for('attendance.bulk_mark') }}" onsubmit="return confirm('This will mark all unmarked students as Present for the selected date. Continue?');">
+            {{ bulk_form.hidden_tag() }}
+            <!-- Keep the selected date synced -->
+            <input type="hidden" name="date" value="{{ selected_date.isoformat() }}">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-check-double"></i> Mark All Unmarked as Present
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="glass-card">
+    <div class="card-header">
+        <h2 class="card-title">Attendance Sheet - {{ selected_date.strftime('%B %d, %Y') }}</h2>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Reg. Number</th>
+                    <th>Name</th>
+                    <th>Current Status</th>
+                    <th>Action (Click to Mark)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                {% set record = attendance_map.get(student.id) %}
+                <tr>
+                    <td><strong>{{ student.register_number }}</strong></td>
+                    <td>{{ student.name }}</td>
+                    <td>
+                        {% if record %}
+                            {% if record.status == 'Present' %}
+                                <span class="badge badge-present"><i class="fa-solid fa-check"></i> Present</span>
+                            {% else %}
+                                <span class="badge badge-absent"><i class="fa-solid fa-times"></i> Absent</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge" style="background-color: var(--border); color: var(--text-muted);">Not Marked</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('attendance.mark', student_id=student.id) }}" class="d-flex gap-2">
+                            <input type="hidden" name="date" value="{{ selected_date.isoformat() }}">
+                            
+                            <button type="submit" name="status" value="Present" class="btn btn-outline btn-icon" style="{% if record and record.status == 'Present' %}background-color: rgba(16, 185, 129, 0.1); border-color: #10B981; color: #10B981;{% else %}color: var(--text-muted);{% endif %}" title="Present">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            
+                            <button type="submit" name="status" value="Absent" class="btn btn-outline btn-icon" style="{% if record and record.status == 'Absent' %}background-color: rgba(239, 68, 68, 0.1); border-color: #EF4444; color: #EF4444;{% else %}color: var(--text-muted);{% endif %}" title="Absent">
+                                <i class="fa-solid fa-times"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="glass-card text-center" style="padding: 48px;">
+    <i class="fa-solid fa-users text-muted" style="font-size: 48px; margin-bottom: 16px;"></i>
+    <h3 class="text-muted">No students found</h3>
+    <p>Please add some students first before tracking attendance.</p>
+    <a href="{{ url_for('students.add') }}" class="btn btn-primary mt-4">Add Student</a>
+</div>
+{% endif %}
+{% endblock %}
